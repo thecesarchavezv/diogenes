@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tonada</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1030;--panel:#171b45;--line:#2c3373;--ink:#f2f3ff;--mute:#a5abd6;--accent:#5b6cff;--pill:#14a8e6;--go:#3ddc6e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#05061a;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+.app{max-width:440px;margin:0 auto;min-height:100%;background:linear-gradient(#1b2350,var(--bg) 40%);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 8px}
+header b{font-size:24px;font-weight:800}
+.badge{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+main{flex:1;padding:6px 18px 100px}
+.view{display:none}.view.on{display:block}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button,.chip{font:600 14px Figtree;color:var(--mute);background:none;border:0;border-radius:9px;padding:9px 4px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+textarea,input[type=text],select{width:100%;font:16px Figtree;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:120px;resize:vertical}
+h2{font-size:15px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);padding:8px 12px}
+.chip.on{background:var(--pill);border-color:var(--pill);color:#fff}
+.row{display:flex;gap:10px;align-items:center}
+.btn{display:block;width:100%;font:800 17px Figtree;border:0;border-radius:14px;padding:15px;cursor:pointer;background:var(--accent);color:#fff;margin-top:18px}
+.btn.ghost{background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px;padding:11px;margin-top:10px}
+.btn:disabled{opacity:.5}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:16px}
+summary{cursor:pointer;font-weight:600}
+label{font-size:14px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--pill)}
+.drop{display:grid;place-items:center;aspect-ratio:1;border:2px dashed var(--line);border-radius:16px;background:var(--panel);color:var(--mute);cursor:pointer;overflow:hidden;position:relative}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.steps{list-style:none;padding:0;margin:30px 0}
+.steps li{display:flex;gap:12px;align-items:center;padding:12px 0;color:var(--mute)}
+.steps li.on{color:var(--ink)}.steps li.done{color:var(--go)}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%}
+li.on .spin{animation:r 1s linear infinite}li.done .spin{border-color:var(--go)}
+@keyframes r{to{transform:rotate(360deg)}}
+.cover{aspect-ratio:1;border-radius:18px;display:grid;place-items:end start;padding:18px;font:800 30px/1.05 Figtree;letter-spacing:-.02em;overflow:hidden}
+.tags{color:var(--mute);font-size:14px;margin:10px 0}
+audio,video{width:100%;margin-top:10px;border-radius:12px}
+.lyrics{white-space:pre-wrap;background:var(--panel);border-radius:12px;padding:14px;min-height:200px;font-size:15px}
+.stage{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;margin-top:12px}
+.stage img{width:100%;height:100%;object-fit:cover;animation:kb 8s ease-in-out infinite alternate;filter:sepia(.35) saturate(1.3) contrast(1.05)}
+@keyframes kb{from{transform:scale(1.05)}to{transform:scale(1.18) translateY(-3%)}}
+.stage .sub{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:800 22px Figtree;text-shadow:0 2px 6px #000;padding:0 16px}
+.stage .note{position:absolute;top:10px;left:10px;font-size:12px;background:#0009;border-radius:6px;padding:3px 8px}
+.lib{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px;cursor:pointer}
+.item .sw{width:52px;height:52px;border-radius:10px;flex:none}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;background:#0a0c26ee;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;border:0;color:var(--mute);font:600 14px Figtree;padding:14px;cursor:pointer}nav button.on{color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><svg width="26" height="26" viewBox="-10 -10 20 20"><path fill="#fff" d="M0-9L2-2 9 0 2 2 0 9-2 2-9 0-2-2z"/></svg><b>Tonada</b><span class="badge" id="mode">…</span></header>
+  <main>
+    <!-- CREATE -->
+    <section class="view on" id="v-create">
+      <div class="seg" id="tabs"><button data-m="description" class="on">Descripción</button><button data-m="lyrics">Letra</button><button data-m="image">Imagen</button></div>
+      <div id="in-description"><textarea id="desc" placeholder="Describe tu canción: de qué trata, para quién, qué sentimiento…">Una balada rock sobre un tipo raro con bigote que canta en el auto camino al trabajo</textarea>
+        <button class="btn ghost" id="inspire">✦ Inspírame</button></div>
+      <div id="in-lyrics" hidden><textarea id="lyr" placeholder="Pega tu letra. Usa [Verso], [Coro]…"></textarea></div>
+      <div id="in-image" hidden><label class="drop" id="imgDrop"><span>Toca para subir una imagen</span><input type="file" id="imgIn" accept="image/*" hidden></label></div>
+      <h2>Género</h2><div class="chips" data-k="genre"></div>
+      <h2>Ánimo</h2><div class="chips" data-k="mood"></div>
+      <details><summary>Opciones avanzadas</summary>
+        <h2>Voz</h2><div class="chips" data-k="vocal"></div>
+        <h2>Grabación</h2><div class="chips" data-k="recording"></div>
+        <h2>Idioma</h2><select id="lang"><option>Spanish</option><option>English</option><option>Portuguese</option><option>French</option></select>
+        <h2>Duración: <span id="durV">90</span> s</h2><input type="range" id="dur" min="30" max="180" step="15" value="90">
+      </details>
+      <button class="btn" id="create">Crear canción</button>
+      <div class="err" id="err"></div>
+    </section>
+
+    <!-- GENERATING -->
+    <section class="view" id="v-gen">
+      <ul class="steps"><li id="st1"><span class="spin"></span>Escribiendo la letra</li><li id="st2"><span class="spin"></span>Componiendo y cantando</li><li id="st3"><span class="spin"></span>Masterizando</li></ul>
+      <p class="tags">Una canción completa tarda entre 30 s y unos minutos.</p>
+    </section>
+
+    <!-- SONG -->
+    <section class="view" id="v-song">
+      <div class="cover" id="cover"></div>
+      <div class="tags" id="tags"></div>
+      <audio id="player" controls></audio>
+      <button class="btn" id="toVideo">🎬 Crear videoclip con mi foto</button>
+      <h2>Letra (editable)</h2><div class="lyrics" id="lyrics" contenteditable="true"></div>
+      <a class="btn ghost" id="dl" download style="text-align:center;text-decoration:none">Descargar audio</a>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="view" id="v-video">
+      <h2>1. Saca o sube una foto (de frente, buena luz)</h2>
+      <label class="drop" id="photoDrop"><span>Toca para subir tu foto</span><input type="file" id="photoIn" accept="image/*" capture="user" hidden></label>
+      <h2>2. Fragmento: desde <span id="startV">0</span> s, <span id="lenV">15</span> s</h2>
+      <input type="range" id="start" min="0" max="60" value="0"><input type="range" id="len" min="5" max="30" step="5" value="15">
+      <button class="btn" id="makeVideo" disabled>Crear videoclip</button>
+      <div id="vStatus" class="tags"></div>
+      <div id="vOut"></div>
+      <div class="err" id="vErr"></div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="view" id="v-lib"><div class="lib" id="lib"></div></section>
+  </main>
+  <nav><button class="on" data-v="create">Crear</button><button data-v="lib">Biblioteca</button></nav>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const OPT={genre:['Pop','Rock','Reggaetón','Balada','Hip hop','Cumbia','Electrónica','Country'],mood:['Alegre','Romántico','Melancólico','Épico','Divertido','Rebelde'],vocal:['auto','male','female'],recording:['studio','live']};
+const LABEL={auto:'Auto',male:'Masculina',female:'Femenina',studio:'Estudio',live:'En vivo'};
+const state={mode:'description',genre:'Rock',mood:'Divertido',vocal:'auto',recording:'studio',image:null,photo:null,song:null};
+const IDEAS=['Un himno de cumpleaños para mi abuela que cumple 90 y baila salsa','Reggaetón sobre el lunes por la mañana y el tráfico','Una canción de cuna sobre un perro que quiere ser astronauta','Rock épico para el equipo de ventas que cerró el trimestre'];
+document.querySelectorAll('.chips').forEach(c=>{const k=c.dataset.k;c.innerHTML=OPT[k].map(o=>`<button class="chip${state[k]===o?' on':''}" data-o="${o}">${LABEL[o]||o}</button>`).join('');
+  c.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;state[k]=b.dataset.o;c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))}});
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.mode=b.dataset.m;$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['description','lyrics','image'].forEach(m=>$('#in-'+m).hidden=m!==state.mode)};
+$('#inspire').onclick=()=>{$('#desc').value=IDEAS[Math.floor(Math.random()*IDEAS.length)]};
+$('#dur').oninput=e=>$('#durV').textContent=e.target.value;
+const show=v=>{document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v!=='lib'&&b.dataset.v==='create')));window.scrollTo(0,0)};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='lib')renderLib();show(b.dataset.v)};
+function readImg(input,drop,cb){input.onchange=()=>{const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{shrink(r.result,1024).then(d=>{cb(d);drop.querySelector('img')?.remove();const i=new Image();i.src=d;drop.appendChild(i)})};r.readAsDataURL(f)}}
+function shrink(src,max){return new Promise(ok=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.9))};i.src=src})}
+readImg($('#imgIn'),$('#imgDrop'),d=>state.image=d);
+readImg($('#photoIn'),$('#photoDrop'),d=>{state.photo=d;$('#makeVideo').disabled=false});
+async function api(p,body){const r=await fetch(p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const hue=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+const coverCss=t=>`background:linear-gradient(140deg,hsl(${hue(t)} 80% 55%),hsl(${(hue(t)+60)%360} 70% 30%))`;
+const step=(n,cls)=>{const el=$('#st'+n);el.className=cls};
+$('#create').onclick=async()=>{$('#err').textContent='';
+  if(state.mode==='image'&&!state.image){$('#err').textContent='Sube una imagen primero.';return}
+  if(state.mode==='lyrics'&&!$('#lyr').value.trim()){$('#err').textContent='Escribe o pega una letra.';return}
+  show('gen');[1,2,3].forEach(n=>step(n,''));step(1,'on');
+  try{
+    const brief={mode:state.mode,description:$('#desc').value,lyrics:$('#lyr').value,image:state.image,genre:state.genre,mood:state.mood,vocal:state.vocal,recording:state.recording,language:$('#lang').value,duration:+$('#dur').value};
+    const L=await api('/api/lyrics',brief);step(1,'done');step(2,'on');
+    const S=await api('/api/song',{...L,duration:brief.duration,vocal:state.vocal,recording:state.recording});step(2,'done');step(3,'done');
+    const song={...L,...S,created:Date.now()};saveSong(song);openSong(song);
+  }catch(e){show('create');$('#err').textContent='Error: '+e.message}};
+function openSong(s){state.song=s;$('#cover').style.cssText=coverCss(s.title);$('#cover').textContent=s.title;$('#tags').textContent=s.style;$('#player').src=s.url;$('#dl').href=s.url;$('#lyrics').textContent=s.lyrics;$('#start').max=Math.max(0,(s.duration||60)-5);show('song')}
+$('#toVideo').onclick=()=>{$('#vOut').innerHTML='';$('#vStatus').textContent='';show('video')};
+$('#start').oninput=e=>$('#startV').textContent=e.target.value;$('#len').oninput=e=>$('#lenV').textContent=e.target.value;
+$('#makeVideo').onclick=async()=>{$('#vErr').textContent='';$('#makeVideo').disabled=true;$('#vStatus').textContent='Creando tu videoclip…';
+  try{let j=await api('/api/video',{songId:state.song.id,photo:state.photo,start:+$('#start').value,length:+$('#len').value});
+    while(j.status==='running'||j.status==='queued'){await new Promise(r=>setTimeout(r,4000));j=await api('/api/video/'+j.id);$('#vStatus').textContent='Creando tu videoclip…'+(j.queuePosition!=null?` (en cola: ${j.queuePosition})`:'')}
+    if(j.status==='error')throw new Error(j.error);
+    $('#vStatus').textContent='';
+    if(j.mock)renderMockVideo(j);else{$('#vOut').innerHTML=`<video src="${j.url}" controls autoplay playsinline></video><a class="btn ghost" href="${j.url}" download style="text-align:center;text-decoration:none">Descargar video</a>`}
+  }catch(e){$('#vErr').textContent='Error: '+e.message}finally{$('#makeVideo').disabled=false}};
+function renderMockVideo(j){const line=(state.song.lyrics.split('\n').find(l=>l&&!l.startsWith('['))||'').slice(0,60);
+  $('#vOut').innerHTML=`<div class="stage"><img src="${j.photo}" alt=""><span class="note">Vista previa sin modelo de video (falta FAL_KEY)</span><div class="sub"></div></div><audio controls autoplay></audio>`;
+  $('#vOut .sub').textContent=line;const a=$('#vOut audio');a.src=state.song.url;a.currentTime=j.start}
+function lib(){try{return JSON.parse(localStorage.getItem('tonada')||'[]')}catch{return[]}}
+function saveSong(s){try{localStorage.setItem('tonada',JSON.stringify([s,...lib()].slice(0,50)))}catch{}}
+function renderLib(){const L=lib();$('#lib').innerHTML=L.length?'':'<p class="tags">Aún no tienes canciones.</p>';
+  L.forEach(s=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="sw" style="${coverCss(s.title)}"></div><div><b></b><div class="tags"></div></div>`;d.querySelector('b').textContent=s.title;d.querySelector('.tags').textContent=new Date(s.created).toLocaleDateString();d.onclick=()=>openSong(s);$('#lib').appendChild(d)})}
+api('/api/config').then(c=>{$('#mode').textContent=[c.lyrics,c.song,c.video].every(x=>x==='mock')?'modo demo':`${c.lyrics} · ${c.song} · video`}).catch(()=>{});
+}
+</script>
+</body>
+</html>

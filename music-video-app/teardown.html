@@ -1,0 +1,135 @@
+<title>Donna Teardown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: product teardown for a build decision
+   IDEA central bank bulletin: finding first, a ruled column of figures, one pipeline diagram
+   PICTURE the generation pipeline drawn as a route of stations, inputs in, video out
+   COLOUR white, ink, deep teal #0b5d63, rule grey; night #0d1416
+   TYPE Libre Caslon Text + Inter
+   LAYOUT title and ask across the top, pipeline full width, then two-column tables */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5a6168,#93a3a8);--teal:light-dark(#0b5d63,#4fb3ba);--rule:light-dark(#dfe3e6,#24343a);--soft:light-dark(#eef5f5,#13232a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1180px;margin:0 auto}
+h1{font:400 clamp(32px,4.4vw,50px)/1.08 'Libre Caslon Text',Georgia,serif;letter-spacing:-.02em;margin:0 0 14px;max-width:22ch}
+h2{font:400 26px/1.2 'Libre Caslon Text',Georgia,serif;margin:0 0 12px;letter-spacing:-.01em}
+.ask{font-size:18px;max-width:70ch;margin:0}
+.meta{color:var(--mute);font-size:14px;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;border-top:2px solid var(--ink);margin-top:26px}
+.figs div{padding:12px 14px 12px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font:400 30px/1.1 'Libre Caslon Text',serif;color:var(--teal);white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:8px;position:relative}
+.st{padding:18px 16px 18px 0;position:relative}
+.st:before{content:'';position:absolute;left:0;right:0;top:28px;height:6px;background:var(--teal)}
+.st:first-child:before{left:14px}.st:last-child:before{right:auto;width:14px}
+.dot{position:relative;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--teal);margin-top:18px}
+.st h3{font-size:17px;margin:14px 0 4px}
+.st p{margin:0;font-size:15px;color:var(--mute)}
+.st .who{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--teal)}
+@media(max-width:760px){.pipe{grid-template-columns:1fr}.st{padding:0 0 18px 44px}.st:before{left:10px;right:auto;top:0;bottom:0;width:6px;height:auto}.st:first-child:before{top:20px;left:10px}.st:last-child:before{width:6px;bottom:auto;height:20px}.dot{position:absolute;left:0;top:8px;margin:0}.st h3{margin-top:8px}}
+.two{display:grid;gap:36px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink);font-size:14px}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--teal);font-weight:700}.no{color:var(--mute)}
+.note{background:var(--soft);padding:14px 16px;border-left:4px solid var(--teal);font-size:15px;margin-top:18px}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.src{font-size:14px;color:var(--mute)}.src a{color:var(--teal)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+</style>
+
+<div class="band">
+  <h1>Donna es una capa de app sobre tres APIs generativas, y se puede replicar</h1>
+  <p class="ask">La app anunciada en el reel no tiene IA propia visible: encadena un modelo de letras, un modelo de música con voz y un modelo de video que hace cantar una foto, todo detrás de un muro de pago semanal. Ya existe un prototipo funcional en el repo (<code>music-video-app/</code>) con ese mismo flujo.</p>
+  <p class="meta">Donna AI Song &amp; Music Maker · Mobiversite (Turquía) · iOS, versión 1.0.100 · datos públicos de App Store y ScreensDesign, noviembre 2026</p>
+  <div class="figs">
+    <div><b>4,7 ★</b><span>97 mil valoraciones</span></div>
+    <div><b>$5,99</b><span>Pro semanal (precio lleno)</span></div>
+    <div><b>$59,99</b><span>Pro anual</span></div>
+    <div><b>$5,99</b><span>videoclip IA, compra aparte</span></div>
+    <div><b>3–4 min</b><span>espera por canción</span></div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Cómo genera un videoclip</h2>
+  <div class="pipe">
+    <div class="st"><div class="dot"></div><h3>1. Idea</h3><p>Descripción, letra propia o una imagen. Género, ánimo, voz masculina o femenina, estudio o en vivo.</p><span class="who">Entrada del usuario</span></div>
+    <div class="st"><div class="dot"></div><h3>2. Letra y estilo</h3><p>Un LLM escribe título, letra con [Verso]/[Coro] y un prompt de estilo. Con imagen, la describe primero.</p><span class="who">Prototipo: Claude</span></div>
+    <div class="st"><div class="dot"></div><h3>3. Canción</h3><p>Un modelo texto→música canta la letra con instrumentos. Extender y separar stems son pasos extra de pago.</p><span class="who">Prototipo: ElevenLabs Music</span></div>
+    <div class="st"><div class="dot"></div><h3>4. Videoclip</h3><p>Foto + fragmento de 10–30 s del audio → modelo con lip-sync que anima la cara cantando en un escenario.</p><span class="who">Prototipo: fal.ai (OmniHuman o similar)</span></div>
+  </div>
+  <p class="note">Ninguna ficha nombra al proveedor de modelos. Este mapa se infiere de las funciones y de la espera de 3–4 minutos, que corresponde a generación en cola con servicios externos, no a IA en el teléfono.</p>
+</div>
+
+<div class="band two">
+  <div>
+    <h2>Funciones y cómo replicarlas</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Función de Donna</th><th>Implementación probable</th><th>Prototipo</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Función">Canción desde descripción</td><td data-l="Implementación">LLM + texto→música</td><td data-l="Prototipo" class="ok">Hecho</td></tr>
+        <tr><td data-l="Función">Canción desde letra propia</td><td data-l="Implementación">Letra directa al modelo de música</td><td data-l="Prototipo" class="ok">Hecho</td></tr>
+        <tr><td data-l="Función">Imagen → canción</td><td data-l="Implementación">LLM con visión describe la imagen</td><td data-l="Prototipo" class="ok">Hecho</td></tr>
+        <tr><td data-l="Función">Opciones avanzadas e «Inspírame»</td><td data-l="Implementación">Parámetros del prompt, ideas fijas</td><td data-l="Prototipo" class="ok">Hecho</td></tr>
+        <tr><td data-l="Función">Editar letra</td><td data-l="Implementación">Regenerar con la letra editada</td><td data-l="Prototipo" class="ok">Editable, sin regenerar</td></tr>
+        <tr><td data-l="Función">Videoclip con tu foto</td><td data-l="Implementación">Modelo imagen+audio con lip-sync</td><td data-l="Prototipo" class="ok">Hecho</td></tr>
+        <tr><td data-l="Función">Extender canción</td><td data-l="Implementación">Endpoint de continuación del modelo</td><td data-l="Prototipo" class="no">Falta</td></tr>
+        <tr><td data-l="Función">Stems (voz, instrumentos, ritmo)</td><td data-l="Implementación">Separación tipo Demucs</td><td data-l="Prototipo" class="no">Falta</td></tr>
+        <tr><td data-l="Función">AI Cover / tu propia voz</td><td data-l="Implementación">Clonación de voz + conversión</td><td data-l="Prototipo" class="no">Falta</td></tr>
+        <tr><td data-l="Función">Feed, playlists, «remake»</td><td data-l="Implementación">Backend social propio</td><td data-l="Prototipo" class="no">Falta</td></tr>
+        <tr><td data-l="Función">Prueba de creación</td><td data-l="Implementación">Certificado PDF con hash y fecha</td><td data-l="Prototipo" class="no">Falta</td></tr>
+      </tbody></table></div>
+  </div>
+  <div>
+    <h2>Cómo cobra</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Producto</th><th>Precio</th></tr></thead>
+      <tbody>
+        <tr><td>1 Week PRO</td><td class="n">$5,99</td></tr>
+        <tr><td>1 Week Pro (variantes y «Special»)</td><td class="n">$2,49–$3,99</td></tr>
+        <tr><td>1 Year PRO</td><td class="n">$59,99</td></tr>
+        <tr><td>AI Music Video Small</td><td class="n">$5,99</td></tr>
+        <tr><td>AI Cover</td><td class="n">$5,99</td></tr>
+        <tr><td>Proof of Creation</td><td class="n">$16,99</td></tr>
+        <tr><td>Solo Pack</td><td class="n">$3,99</td></tr>
+      </tbody></table></div>
+    <ul>
+      <li>Muro de pago suave al final de 5 pantallas de bienvenida, sin prueba gratis.</li>
+      <li>Al cerrarlo aparece una «Oferta especial» con descuento: los precios «Special» de la tabla.</li>
+      <li>Crear exige suscripción. Extender, stems y certificado se venden aparte; el video también.</li>
+      <li>Adquisición con reels UGC de reacción, como el del post.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="band two">
+  <div>
+    <h2>Plan para un producto propio</h2>
+    <ul>
+      <li><b>Semana 1–2.</b> Conectar claves reales al prototipo y medir costo y tiempo por canción y por clip de 15 s.</li>
+      <li><b>Semana 3–4.</b> Cuentas, almacenamiento en la nube, créditos y pagos (RevenueCat o Stripe), notificación al terminar.</li>
+      <li><b>Semana 5–6.</b> App nativa o PWA, muro de pago y oferta, extender y stems.</li>
+      <li><b>Después.</b> Voz propia con consentimiento verificado, feed social, anuncios UGC con el estudio ya hecho (<code>ugc-ad-studio/</code>).</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Riesgos</h2>
+    <ul>
+      <li><b>Derechos musicales.</b> El reel usa una canción comercial conocida como «tu canción». Hacer covers de temas con copyright sin licencia expone a reclamos; limita a canciones generadas o con licencia.</li>
+      <li><b>Imagen y voz de terceros.</b> Exige que la foto y la voz sean del usuario, con consentimiento y moderación de rostros famosos.</li>
+      <li><b>Márgenes.</b> Cada video llama a un modelo caro; precio por clip separado, como Donna, protege el margen.</li>
+      <li><b>Dependencia.</b> Mantén cada proveedor detrás de un adaptador (así está el prototipo) para cambiar de modelo.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="band src">
+  Fuentes: <a href="https://apps.apple.com/us/app/-/id6482289804">ficha de App Store</a> · <a href="https://screensdesign.com/showcase/donna-ai-song-music-maker">ScreensDesign: flujo de pantallas</a> · reel de Instagram analizado (cuadros extraídos). Los ingresos estimados por terceros eran inconsistentes y no se usan aquí.
+</div>
