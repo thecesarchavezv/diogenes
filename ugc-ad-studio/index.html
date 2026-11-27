@@ -1,0 +1,219 @@
+<title>UGC Ad Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool: a small video-ad compositor
+   IDEA an editing suite: phone-shaped monitor plus a 4-clip timeline copied from the reverse-engineered reel
+   PICTURE the live 9:16 preview, playing the ad, drawn large
+   COLOUR white / near-black ground, metro red as the playhead, scene colours from the metro palette
+   TYPE Figtree 800 + Figtree
+   LAYOUT laptop: monitor left (sticky), controls right; phone: title, monitor, timeline, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ea,#262b33);--panel:light-dark(#f6f7f9,#151a21);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:68ch}
+.grid{display:grid;gap:28px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}.mon{position:sticky;top:16px}}
+.phone{aspect-ratio:9/16;width:100%;max-width:400px;margin:0 auto;border-radius:28px;background:#000;padding:10px;box-shadow:0 0 0 1px var(--line)}
+canvas{display:block;width:100%;height:100%;border-radius:20px;background:#111}
+.transport{display:flex;gap:8px;align-items:center;margin:12px auto 0;max-width:400px}
+button{font:600 15px Figtree,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--mute)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+input[type=range]{flex:1;accent-color:var(--red)}
+.time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute);white-space:nowrap}
+.tl{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px auto 0;max-width:400px;position:relative;font-size:13px;font-weight:600;color:#fff}
+.tl div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);left:0}
+.status{font-size:14px;color:var(--mute);text-align:center;margin:8px auto 0;max-width:400px;min-height:1.5em}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 16px;background:var(--panel)}
+legend{font-weight:800;padding:0 6px;font-size:17px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input[type=text],textarea{width:100%;font:16px Figtree,sans-serif;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=file]{font-size:14px;width:100%}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:2px 0}}
+</style>
+
+<div class="band">
+  <h1>UGC Ad Studio</h1>
+  <p class="lead">Recrea el formato del reel analizado: gancho en pantalla dividida (reacción arriba, videoclip IA abajo), demo de la app en 3 pasos, más reacción y cierre con descarga. Sube tus clips o usa los de ejemplo dibujados, y exporta un .webm de 720×1280.</p>
+  <div class="grid">
+    <div class="mon">
+      <div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Vista previa del anuncio"></canvas></div>
+      <div class="transport">
+        <button id="play" aria-label="Reproducir">▶</button>
+        <input type="range" id="scrub" min="0" max="24" step="0.01" value="1.6" aria-label="Posición">
+        <span class="time" id="time">0:01.6</span>
+      </div>
+      <div class="tl" id="tl"></div>
+      <div class="transport"><button class="primary" id="export" style="flex:1">Exportar video (.webm)</button></div>
+      <div class="status" id="status" role="status"></div>
+    </div>
+
+    <div>
+      <fieldset><legend>Clips</legend>
+        <div class="row">
+          <div><label for="fReact">Reacción (selfie, vertical)</label><input type="file" id="fReact" accept="video/*,image/*"><p class="hint">Persona sorprendida mirando su propio videoclip.</p></div>
+          <div><label for="fClip">Videoclip IA generado</label><input type="file" id="fClip" accept="video/*,image/*"><p class="hint">La misma persona cantando, luz cálida de escenario.</p></div>
+          <div><label for="fPhoto">Foto original (paso 1)</label><input type="file" id="fPhoto" accept="image/*"></div>
+          <div><label for="fCover">Portada de la canción (paso 2)</label><input type="file" id="fCover" accept="image/*"><p class="hint">Usa tu propia canción o una con licencia.</p></div>
+          <div><label for="fSong">Audio de la canción</label><input type="file" id="fSong" accept="audio/*"></div>
+          <div><label for="fIcon">Ícono de la app (opcional)</label><input type="file" id="fIcon" accept="image/*"></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Textos</legend>
+        <label for="hook">Gancho (franja blanca)</label>
+        <textarea id="hook" rows="2">ESTA IA TE DEJA CREAR TU PROPIO VIDEOCLIP CON IA</textarea>
+        <div class="row" style="margin-top:12px">
+          <div><label for="brand">Nombre de la app</label><input type="text" id="brand" value="Tonada"></div>
+          <div><label for="appName">Nombre completo (cierre)</label><input type="text" id="appName" value="Tonada AI Music Video"></div>
+          <div><label for="s1">Paso 1</label><input type="text" id="s1" value="Saca una foto"></div>
+          <div><label for="s2">Paso 2</label><input type="text" id="s2" value="y elige tu canción"></div>
+          <div><label for="s3">Paso 3</label><input type="text" id="s3" value="un videoclip IA como este"></div>
+          <div><label for="lyric">Subtítulo de letra</label><input type="text" id="lyric" value="Soy el raro de la banda"></div>
+          <div><label for="loading">Texto de carga</label><input type="text" id="loading" value="Creando tu videoclip..."></div>
+          <div><label for="cta">Llamado a la acción</label><input type="text" id="cta" value="¡Pruébalo ya!"></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Marca</legend>
+        <div class="row">
+          <div><label for="cBg">Fondo de la demo</label><input type="color" id="cBg" value="#1b2350"></div>
+          <div><label for="cPill">Pastilla de pasos</label><input type="color" id="cPill" value="#14a8e6"></div>
+          <div><label for="cCta">Color del CTA</label><input type="color" id="cCta" value="#3ddc6e"></div>
+          <div><label for="cEnd">Fondo del cierre</label><input type="color" id="cEnd" value="#2a1f5c"></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Ingeniería inversa del reel original</legend>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>Tiempo</th><th>Escena</th><th>Qué pasa</th></tr></thead>
+          <tbody>
+            <tr><td>0–3 s</td><td>Gancho dividido</td><td>Arriba selfie en el auto con cara de asombro; abajo el videoclip IA de la misma persona cantando. Franja blanca central, 2 líneas en mayúsculas negras.</td></tr>
+            <tr><td>3–9,5 s</td><td>Demo de la app</td><td>Fondo azul marino, logo arriba, dos tarjetas «Subir foto» + «Subir canción» que se llenan, pastilla celeste que cambia de paso, spinner sobre vista borrosa y revelado con subtítulo de letra.</td></tr>
+            <tr><td>9,5–20 s</td><td>Reacción larga</td><td>Vuelve la pantalla dividida: reacciones (risa, mano en la boca) mientras suena el estribillo. Marca de agua tenue que salta de posición.</td></tr>
+            <tr><td>20–24 s</td><td>Cierre</td><td>Ícono con onda de audio, nombre, CTA verde, botón «Descargar» con cursor que toca, insignias de tiendas.</td></tr>
+          </tbody></table></div>
+        <p class="hint">El audio es la canción durante los 24 s. Para generar el clip IA de abajo necesitas un modelo foto+audio→video con lip‑sync; esta página solo compone el anuncio.</p>
+      </fieldset>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const cv=document.getElementById('cv'),x=cv.getContext('2d'),W=720,H=1280,D=24;
+const S=[{n:'Gancho',a:0,b:3,c:'#e6261f'},{n:'Demo',a:3,b:9.5,c:'#0a5cff'},{n:'Reacción',a:9.5,b:20,c:'#00a05a'},{n:'Cierre',a:20,b:24,c:'#ffb400'}];
+const $=id=>document.getElementById(id);
+const media={};let t=1.6,playing=false,last=0,rec=null;
+$('tl').innerHTML=S.map(s=>`<div style="width:${(s.b-s.a)/D*100}%;background:${s.c}">${s.n}</div>`).join('')+'<span class="ph" id="ph"></span>';
+const song=new Audio();song.preload='auto';
+function load(id,key){$(id).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);
+  if(key==='song'){song.src=u;media.song=true;return}
+  if(f.type.startsWith('video')){const v=document.createElement('video');v.src=u;v.muted=true;v.loop=true;v.playsInline=true;v.play().catch(()=>{});media[key]=v}
+  else{const i=new Image();i.src=u;media[key]=i}draw()})}
+[['fReact','react'],['fClip','clip'],['fPhoto','photo'],['fCover','cover'],['fSong','song'],['fIcon','icon']].forEach(a=>load(...a));
+document.querySelectorAll('input[type=text],textarea,input[type=color]').forEach(el=>el.addEventListener('input',()=>draw()));
+const v=id=>$(id).value;
+const ease=p=>p<0?0:p>1?1:1-(1-p)**3;
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function cover(m,X,Y,w,h){const mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight;if(!mw)return false;const s=Math.max(w/mw,h/mh),dw=mw*s,dh=mh*s;x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();x.drawImage(m,X+(w-dw)/2,Y+(h-dh)/2,dw,dh);x.restore();return true}
+// sample "reaction": car interior + face
+function fakeReact(X,Y,w,h,tt){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();
+  let g=x.createLinearGradient(X,Y,X,Y+h);g.addColorStop(0,'#c9ccc4');g.addColorStop(1,'#6d716c');x.fillStyle=g;x.fillRect(X,Y,w,h);
+  x.fillStyle='#e9ece6';x.beginPath();x.moveTo(X,Y+h*.1);x.lineTo(X+w*.22,Y);x.lineTo(X+w*.28,Y+h*.55);x.lineTo(X,Y+h*.7);x.fill();
+  x.fillStyle='#2a2d31';x.fillRect(X+w*.78,Y,w*.22,h);
+  const cx=X+w/2,cy=Y+h*.48,sur=Math.sin(tt*2.3)>.3?1:0;
+  x.fillStyle='#7a2a33';x.beginPath();x.ellipse(cx,Y+h*1.05,w*.42,h*.38,0,0,7);x.fill();
+  x.fillStyle='#d9a586';x.beginPath();x.ellipse(cx,cy,w*.16,h*.25,0,0,7);x.fill();
+  x.fillStyle='#4a3a30';x.beginPath();x.ellipse(cx,cy-h*.2,w*.18,h*.1,0,Math.PI,0);x.fill();
+  x.fillStyle='#fff';[-1,1].forEach(d=>{x.beginPath();x.ellipse(cx+d*w*.06,cy-h*.04,w*(.028+sur*.01),h*(.025+sur*.012),0,0,7);x.fill()});
+  x.fillStyle='#222';[-1,1].forEach(d=>{x.beginPath();x.arc(cx+d*w*.06,cy-h*.04,w*.012,0,7);x.fill()});
+  x.fillStyle='#5a4031';x.beginPath();x.ellipse(cx,cy+h*.08,w*.12,h*.035,0,0,7);x.fill();
+  x.restore()}
+// sample "AI clip": singer on amber stage
+function fakeClip(X,Y,w,h,tt,blur){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();if(blur)x.filter=`blur(${blur}px)`;
+  let g=x.createRadialGradient(X+w*.5,Y+h*.3,10,X+w*.5,Y+h*.4,h*.9);g.addColorStop(0,'#e3a14a');g.addColorStop(.5,'#7a4512');g.addColorStop(1,'#1c0f05');x.fillStyle=g;x.fillRect(X,Y,w,h);
+  for(let i=0,s=7;i<14;i++){s=s*16807%2147483647;const bx=X+(s%1000)/1000*w;s=s*16807%2147483647;const by=Y+(s%1000)/1000*h*.5;x.fillStyle='rgba(255,210,140,.18)';x.beginPath();x.arc(bx,by,18+(i%4)*10,0,7);x.fill()}
+  const cx=X+w/2+Math.sin(tt*1.7)*8,cy=Y+h*.42;
+  x.fillStyle='#111';x.beginPath();x.ellipse(cx,Y+h*1.02,w*.4,h*.36,0,0,7);x.fill();
+  x.fillStyle='#b97a4e';x.beginPath();x.ellipse(cx,cy,w*.15,h*.22,0,0,7);x.fill();
+  x.fillStyle='#3a2a20';x.beginPath();x.ellipse(cx,cy-h*.16,w*.17,h*.1,0,Math.PI,0);x.fill();
+  x.fillStyle='#3a2a20';x.beginPath();x.ellipse(cx,cy+h*.09,w*.11,h*.035,0,0,7);x.fill();
+  x.fillStyle='#999';x.fillRect(X+w/2-3,cy+h*.12,6,h);x.fillStyle='#555';x.beginPath();x.ellipse(X+w/2,cy+h*.12,w*.04,h*.04,0,0,7);x.fill();
+  x.restore()}
+function drawReact(X,Y,w,h,tt){if(!(media.react&&cover(media.react,X,Y,w,h)))fakeReact(X,Y,w,h,tt)}
+function drawClip(X,Y,w,h,tt,blur=0){if(media.clip){x.save();if(blur)x.filter=`blur(${blur}px)`;const ok=cover(media.clip,X,Y,w,h);x.restore();if(ok)return}fakeClip(X,Y,w,h,tt,blur)}
+function watermark(X,Y,w,h,tt){const k=Math.floor(tt/1.5),px=[.15,.6,.3,.7][k%4],py=[.3,.6,.15,.45][k%4];x.save();x.globalAlpha=.28;x.fillStyle='#fff';x.font='800 26px Figtree';x.fillText(v('brand').toUpperCase()+' AI',X+w*px,Y+h*py);x.restore()}
+function wrap(txt,maxW){const words=txt.split(/\s+/),lines=[];let l='';words.forEach(w=>{const tt=l?l+' '+w:w;if(x.measureText(tt).width>maxW&&l){lines.push(l);l=w}else l=tt});if(l)lines.push(l);return lines}
+function split(tt){const half=H/2;drawReact(0,0,W,half,tt);drawClip(0,half,W,half,tt);watermark(0,half,W,half,tt);
+  x.font='900 40px Figtree';const lines=wrap(v('hook').toUpperCase(),W-60).slice(0,3),lh=42,bh=lines.length*lh+16;
+  x.fillStyle='#fff';x.fillRect(0,half-bh/2,W,bh);x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';
+  lines.forEach((l,i)=>x.fillText(l,W/2,half-bh/2+8+lh*(i+.5)));x.textAlign='left';x.textBaseline='alphabetic'}
+function logo(cx,cy,sz){x.save();x.translate(cx,cy);x.fillStyle='#fff';x.beginPath();for(let i=0;i<8;i++){const r=i%2?sz*.18:sz*.5,a=i*Math.PI/4-Math.PI/2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.fill();x.restore()}
+function card(X,Y,w,h,img,label,p){x.save();rr(X,Y,w,h,18);x.fillStyle='rgba(0,0,0,.35)';x.fill();x.strokeStyle='#5b6cff';x.lineWidth=3;x.stroke();
+  if(img&&p>0){x.save();rr(X+6,Y+6,w-12,h-12,14);x.clip();x.globalAlpha=ease(p);const sc=1+(1-ease(p))*.3;x.translate(X+w/2,Y+h/2);x.scale(sc,sc);x.translate(-X-w/2,-Y-h/2);img();x.restore()}
+  else{x.fillStyle='#c9cdf0';x.textAlign='center';x.font='600 46px Figtree';x.fillText('+',X+w/2,Y+h*.38);x.font='600 24px Figtree';label.split('\n').forEach((l,i)=>x.fillText(l,X+w/2,Y+h*.6+i*30));x.textAlign='left'}
+  x.restore()}
+function pill(txt,cx,cy){x.font='600 26px Figtree';const w=x.measureText(txt).width+36;rr(cx-w/2,cy-22,w,44,10);x.fillStyle=v('cPill');x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(txt,cx,cy+9);x.textAlign='left'}
+function demo(tt){const lt=tt-3;let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,v('cBg'));g.addColorStop(1,'#0d1028');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.font='800 40px Figtree';const bw=x.measureText(v('brand')).width;logo(W/2-bw/2-24,58,40);x.fillStyle='#fff';x.fillText(v('brand'),W/2-bw/2+8,72);
+  const cw=230,ch=230,y0=110;
+  card(70,y0,cw,ch,()=>{if(!(media.photo&&cover(media.photo,70,y0,cw,ch)))fakeReact(70,y0,cw,ch,0)},'Sube tu\nfoto',(lt-.8)/.5);
+  card(W-70-cw,y0,cw,ch,()=>{if(!(media.cover&&cover(media.cover,W-70-cw,y0,cw,ch))){let gg=x.createLinearGradient(W-70-cw,y0,W-70,y0+ch);gg.addColorStop(0,'#ffb400');gg.addColorStop(1,'#e6261f');x.fillStyle=gg;x.fillRect(W-70-cw,y0,cw,ch);x.fillStyle='#fff';x.font='800 30px Figtree';x.fillText('TU CANCIÓN',W-70-cw+20,y0+ch-24)}},'Sube una\ncanción',(lt-2)/.5);
+  x.fillStyle='#fff';x.font='800 60px Figtree';x.textAlign='center';x.fillText('+',W/2,y0+ch/2+20);x.textAlign='left';
+  const PX=60,PY=380,PW=W-120,PH=820;rr(PX,PY,PW,PH,26);x.fillStyle='#16182a';x.fill();x.strokeStyle='#5b6cff';x.lineWidth=3;x.stroke();
+  const reveal=ease((lt-5.2)/.8);
+  if(lt>2.8){x.save();rr(PX+12,PY+12,PW-24,PH-24,18);x.clip();x.globalAlpha=Math.min(1,(lt-2.8)/.6);drawClip(PX+12,PY+12,PW-24,PH-24,tt,(1-reveal)*28);x.restore();
+    if(reveal<1){x.save();x.globalAlpha=1-reveal;x.strokeStyle='#fff';x.lineWidth=7;x.lineCap='round';x.beginPath();const a=tt*6;x.arc(W/2,PY+PH*.42,38,a,a+4);x.stroke();x.fillStyle='#fff';x.font='600 28px Figtree';x.textAlign='center';x.fillText(v('loading'),W/2,PY+PH*.42+90);x.restore();x.textAlign='left'}
+    if(reveal>.6){x.font='800 32px Figtree';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=6;x.strokeText(v('lyric'),W/2,PY+PH-80);x.fillText(v('lyric'),W/2,PY+PH-80);x.textAlign='left'}
+    watermark(PX,PY,PW,PH,tt)}
+  pill(lt<1.8?v('s1'):lt<4?v('s2'):v('s3'),W/2,PY+44)}
+function endcard(tt){const lt=tt-20;x.fillStyle=v('cEnd');x.fillRect(0,0,W,H);
+  [[.2,.2,'#5b3bd6'],[.85,.75,'#1d5bd6'],[.4,.95,'#7a2a90']].forEach(([a,b,c],i)=>{const g=x.createRadialGradient(W*a+Math.sin(tt+i)*30,H*b,0,W*a,H*b,420);g.addColorStop(0,c);g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,W,H)});
+  const s=ease(lt/.5),is=240*s,ix=W/2-is/2,iy=380;
+  x.save();rr(ix,iy,is,is,is*.22);x.clip();
+  if(!(media.icon&&cover(media.icon,ix,iy,is,is))){let g=x.createLinearGradient(ix,iy,ix,iy+is);g.addColorStop(0,'#2b3bd6');g.addColorStop(1,'#0b1a5c');x.fillStyle=g;x.fillRect(ix,iy,is,is);
+    x.strokeStyle='#fff';x.lineWidth=Math.max(1,is*.025);x.lineCap='round';for(let i=-9;i<=9;i++){const hh=is*(.06+.34*Math.exp(-(i*i)/12))*(0.8+.2*Math.sin(tt*8+i));x.beginPath();x.moveTo(W/2+i*is*.04,iy+is/2-hh);x.lineTo(W/2+i*is*.04,iy+is/2+hh);x.stroke()}}
+  x.restore();
+  x.textAlign='center';x.fillStyle='#fff';x.font='800 36px Figtree';x.fillText(v('appName'),W/2,700);
+  x.fillStyle=v('cCta');x.font='800 48px Figtree';x.fillText(v('cta'),W/2,770);
+  const press=lt>1.2&&lt<1.5?.94:1;x.save();x.translate(W/2,840);x.scale(press,press);rr(-120,-30,240,60,30);x.fillStyle='#e7e8ee';x.fill();x.fillStyle='#14161a';x.font='800 26px Figtree';x.fillText('Descargar',0,9);x.restore();
+  [['iOS',W/2-120],['Android',W/2+120]].forEach(([l,cx])=>{rr(cx-100,920,200,58,12);x.fillStyle='rgba(0,0,0,.55)';x.fill();x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;x.stroke();x.fillStyle='#fff';x.font='600 24px Figtree';x.fillText(l,cx,957)});
+  x.textAlign='left';
+  const cp=ease((lt-.4)/.8),mx=W/2+40+(1-cp)*200,my=860+(1-cp)*220;x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(mx,my);x.lineTo(mx,my+60);x.lineTo(mx+16,my+46);x.lineTo(mx+30,my+72);x.lineTo(mx+40,my+66);x.lineTo(mx+27,my+42);x.lineTo(mx+48,my+42);x.closePath();x.fill();x.stroke()}
+function draw(){x.clearRect(0,0,W,H);if(t<3||(t>=9.5&&t<20))split(t);else if(t<9.5)demo(t);else endcard(t);
+  $('scrub').value=t;$('time').textContent=`0:${t<10?'0':''}${t.toFixed(1)}`;$('ph').style.left=(t/D*100)+'%'}
+function tick(now){if(!playing)return;t+=(now-last)/1000;last=now;if(media.song&&!song.paused)t=song.currentTime;
+  if(t>=D){t=D;stop();if(rec)rec.stop();draw();return}draw();requestAnimationFrame(tick)}
+function start(){playing=true;$('play').textContent='❚❚';last=performance.now();if(media.song){song.currentTime=t;song.play().catch(()=>{})}
+  Object.values(media).forEach(m=>m.play&&m.play().catch(()=>{}));requestAnimationFrame(tick)}
+function stop(){playing=false;$('play').textContent='▶';song.pause()}
+$('play').onclick=()=>{if(playing)stop();else{if(t>=D)t=0;start()}};
+$('scrub').oninput=e=>{t=+e.target.value;if(media.song)song.currentTime=t;draw()};
+let dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+let ac=null,dest=null;
+$('export').onclick=()=>{if(rec)return;if(!window.MediaRecorder){$('status').textContent='Este navegador no puede grabar video.';return}
+  const st=cv.captureStream(30);
+  if(media.song){if(!ac){ac=new AudioContext();const src=ac.createMediaElementSource(song);dest=ac.createMediaStreamDestination();src.connect(dest);src.connect(ac.destination)}ac.resume();dest.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}
+  const mt=['video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const chunks=[];rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:6e6}:{});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=async()=>{const blob=new Blob(chunks,{type:'video/webm'});rec=null;$('export').disabled=false;
+    if(dl){try{await dl.save({filename:'anuncio-ugc.webm',data:blob});$('status').textContent='Video listo.'}catch(e){$('status').textContent=e.code==='declined'?'Descarga cancelada.':'No se pudo guardar aquí.'}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='anuncio-ugc.webm';a.textContent='Descargar anuncio-ugc.webm';$('status').replaceChildren(a)}};
+  t=0;$('export').disabled=true;$('status').textContent='Grabando 24 s en tiempo real…';rec.start();if(playing)stop();start()};
+draw();setTimeout(draw,600);
+}
+</script>
