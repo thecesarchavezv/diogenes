@@ -1,49 +1,37 @@
 import React from "react";
-import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion";
-import { ProgressDots } from "./ProgressDots";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { BODY, DISPLAY } from "../fonts";
+import { COLORS, glass } from "../theme";
+import { ease, Highlight, rise, Words } from "../ui/anim";
+import { StepHeader } from "../ui/StepHeader";
 
-// One performance level: label on top, a bar that grows to its share of the width.
-const LevelBar: React.FC<{
+const Level: React.FC<{
   readonly label: string;
   readonly points: string;
-  readonly widthPct: number;
+  readonly pct: number;
+  readonly color: string;
   readonly start: number;
-}> = ({ label, points, widthPct, start }) => {
+}> = ({ label, points, pct, color, start }) => {
   const frame = useCurrentFrame();
-  const grow = interpolate(frame, [start, start + 18], [0, 1], {
-    easing: Easing.out(Easing.cubic),
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const t = ease(frame, start, 14);
+  const grow = ease(frame, start + 4, 20);
   return (
-    <div style={{ opacity: Math.min(1, grow * 2) }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          color: "#FFFFFF",
-          fontSize: 40,
-          fontWeight: 600,
-          marginBottom: 8,
-        }}
-      >
-        <span>{label}</span>
-        <span style={{ color: "#FF6B6B" }}>{points}</span>
+    <div style={{ ...glass, borderRadius: 26, padding: "14px 24px", opacity: t, translate: `0px ${(1 - t) * 30}px` }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: color }} />
+          <span style={{ fontFamily: BODY, fontWeight: 700, fontSize: 36, color: COLORS.white }}>{label}</span>
+        </div>
+        <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 36, color }}>{points}</span>
       </div>
-      <div
-        style={{
-          height: 30,
-          borderRadius: 15,
-          backgroundColor: "rgba(255,255,255,0.12)",
-          overflow: "hidden",
-        }}
-      >
+      <div style={{ height: 14, borderRadius: 7, backgroundColor: "rgba(255,255,255,0.16)" }}>
         <div
           style={{
             height: "100%",
-            width: `${widthPct * grow}%`,
-            borderRadius: 22,
-            backgroundColor: "#FF6B6B",
+            width: `${pct * grow}%`,
+            borderRadius: 9,
+            backgroundColor: color,
+            boxShadow: `0 0 24px ${color}`,
           }}
         />
       </div>
@@ -53,96 +41,36 @@ const LevelBar: React.FC<{
 
 export const Step2: React.FC = () => {
   const frame = useCurrentFrame();
-
   return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: "#0F1B2D",
-        fontFamily: "Poppins",
-        padding: "120px 90px 100px",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
-      <Interactive.Div
-        name="Número de paso"
-        style={{
-          width: 130,
-          height: 130,
-          borderRadius: 65,
-          backgroundColor: "#FF6B6B",
-          color: "#0F1B2D",
-          fontSize: 84,
-          fontWeight: 800,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          scale: interpolate(frame, [0, 16], [0, 1], {
-            easing: Easing.spring({ damping: 12 }),
-            output: "perceptual-scale",
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        2
-      </Interactive.Div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <Interactive.Div
-            name="Etiqueta de paso"
-            style={{ fontSize: 36, fontWeight: 600, letterSpacing: 5, color: "#FF6B6B" }}
-          >
-            PASO 2 DE 3
-          </Interactive.Div>
-          <ProgressDots active={2} color="#FF6B6B" />
-        </div>
+    <AbsoluteFill style={{ padding: "130px 90px 100px" }}>
+      <StepHeader step={2} color={COLORS.yellow} />
+      <div style={{ marginTop: 44 }}>
+        <Words
+          text="Describe los"
+          start={6}
+          style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 100, lineHeight: 1.05, color: COLORS.white }}
+        />
+        <Highlight text="niveles" start={12} color={COLORS.yellow} textColor={COLORS.ink} fontSize={110} />
       </div>
-
-      <Interactive.Div
-        name="Título"
+      <div
         style={{
-          marginTop: 40,
-          fontSize: 90,
-          fontWeight: 800,
-          lineHeight: 1.05,
-          color: "#FFFFFF",
-          opacity: interpolate(frame, [6, 20], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          translate: interpolate(frame, [6, 26], ["0px 50px", "0px 0px"], {
-            easing: Easing.spring({ damping: 200 }),
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        Describe los niveles de desempeño
-      </Interactive.Div>
-
-      <Interactive.Div
-        name="Explicación"
-        style={{
-          marginTop: 22,
-          fontSize: 44,
-          fontWeight: 400,
+          marginTop: 26,
+          fontFamily: BODY,
+          fontWeight: 500,
+          fontSize: 42,
           lineHeight: 1.3,
-          color: "rgba(255,255,255,0.82)",
-          opacity: interpolate(frame, [16, 30], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          color: COLORS.soft,
+          ...rise(frame, 20, 24),
         }}
       >
-        Usa 3 o 4 niveles con descriptores observables.
-      </Interactive.Div>
-
-      <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 20 }}>
-        <LevelBar label="Excelente" points="4 pts" widthPct={100} start={30} />
-        <LevelBar label="Satisfactorio" points="3 pts" widthPct={75} start={37} />
-        <LevelBar label="En desarrollo" points="2 pts" widthPct={50} start={44} />
-        <LevelBar label="Insuficiente" points="1 pt" widthPct={25} start={51} />
+        3 o 4 niveles de desempeño, con descriptores observables.
       </div>
-
+      <div style={{ marginTop: 34, display: "flex", flexDirection: "column", gap: 12 }}>
+        <Level label="Excelente" points="4" pct={100} color={COLORS.mint} start={28} />
+        <Level label="Satisfactorio" points="3" pct={75} color={COLORS.cyan} start={33} />
+        <Level label="En desarrollo" points="2" pct={50} color={COLORS.yellow} start={38} />
+        <Level label="Insuficiente" points="1" pct={25} color={COLORS.pink} start={43} />
+      </div>
     </AbsoluteFill>
   );
 };

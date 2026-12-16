@@ -2,10 +2,10 @@ import React from "react";
 import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
-import { slide } from "@remotion/transitions/slide";
 import { AbsoluteFill, staticFile, Track } from "remotion";
 import "./fonts";
-import { Professor } from "./professor/Professor";
+import { Professor2D } from "./professor2d/Professor2D";
+import { Background } from "./ui/Background";
 import { Intro } from "./scenes/Intro";
 import { Outro } from "./scenes/Outro";
 import { Step1 } from "./scenes/Step1";
@@ -18,26 +18,27 @@ import { SCENES, TRANSITION, voiceFrom } from "./timing";
 export const RubricaVideo: React.FC = () => {
   return (
     <>
+      <Background />
       <TransitionSeries name="Escenas">
         <TransitionSeries.Sequence name="Intro" durationInFrames={SCENES.intro.dur}>
           <Intro />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
-          presentation={slide({ direction: "from-bottom" })}
+          presentation={fade()}
           timing={linearTiming({ durationInFrames: TRANSITION })}
         />
         <TransitionSeries.Sequence name="Paso 1 · Criterios" durationInFrames={SCENES.p1.dur}>
           <Step1 />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
-          presentation={slide({ direction: "from-right" })}
+          presentation={fade()}
           timing={linearTiming({ durationInFrames: TRANSITION })}
         />
         <TransitionSeries.Sequence name="Paso 2 · Niveles" durationInFrames={SCENES.p2.dur}>
           <Step2 />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
-          presentation={slide({ direction: "from-right" })}
+          presentation={fade()}
           timing={linearTiming({ durationInFrames: TRANSITION })}
         />
         <TransitionSeries.Sequence name="Paso 3 · Ponderación" durationInFrames={SCENES.p3.dur}>
@@ -54,8 +55,8 @@ export const RubricaVideo: React.FC = () => {
 
       {/* The professor stays on screen across all scenes, bottom right. */}
       <AbsoluteFill style={{ pointerEvents: "none" }}>
-        <div style={{ position: "absolute", left: 440, top: 1150, width: 640, height: 740 }}>
-          <Professor width={640} height={740} />
+        <div style={{ position: "absolute", left: 660, top: 1100 }}>
+          <Professor2D height={800} />
         </div>
       </AbsoluteFill>
 

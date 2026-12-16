@@ -1,81 +1,80 @@
 import React from "react";
-import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { BODY, DISPLAY } from "../fonts";
+import { COLORS, glass } from "../theme";
+import { Highlight, pop, rise, Words } from "../ui/anim";
+
+const RECAP = [
+  { n: "01", label: "Criterios", color: COLORS.cyan },
+  { n: "02", label: "Niveles", color: COLORS.yellow },
+  { n: "03", label: "Ponderación", color: COLORS.mint },
+];
 
 export const Outro: React.FC = () => {
   const frame = useCurrentFrame();
-
+  const banner = pop(frame, 30, 16);
   return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: "#F5B841",
-        fontFamily: "Poppins",
-        padding: "170px 90px 100px",
-        justifyContent: "flex-start",
-      }}
-    >
-      <Interactive.Div
-        name="Consejo final"
+    <AbsoluteFill style={{ padding: "150px 90px 100px" }}>
+      <Words
+        text="¡Compártela antes de la"
+        start={2}
+        stagger={2}
+        style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 104, lineHeight: 1.05, color: COLORS.white }}
+      />
+      <div style={{ marginTop: 6 }}>
+        <Highlight text="entrega!" start={10} color={COLORS.pink} textColor={COLORS.white} fontSize={124} />
+      </div>
+      <div
         style={{
-          fontSize: 104,
-          fontWeight: 800,
-          lineHeight: 1.08,
-          color: "#0F1B2D",
-          opacity: interpolate(frame, [4, 18], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          translate: interpolate(frame, [4, 24], ["0px 50px", "0px 0px"], {
-            easing: Easing.spring({ damping: 200 }),
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          marginTop: 26,
+          fontFamily: BODY,
+          fontWeight: 500,
+          fontSize: 44,
+          color: COLORS.soft,
+          ...rise(frame, 14, 24),
         }}
       >
-        Compártela con tus estudiantes antes de la entrega
-      </Interactive.Div>
+        Que tus estudiantes sepan cómo serán evaluados.
+      </div>
 
-      <Interactive.Div
-        name="Resumen"
-        style={{
-          marginTop: 70,
-          fontSize: 50,
-          fontWeight: 600,
-          lineHeight: 1.6,
-          color: "#0F1B2D",
-          opacity: interpolate(frame, [20, 34], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        1 · Criterios
-        <br />
-        2 · Niveles de desempeño
-        <br />
-        3 · Ponderación y validación
-      </Interactive.Div>
+      <div style={{ marginTop: 46, display: "flex", flexDirection: "column", gap: 16, width: 470 }}>
+        {RECAP.map((r, i) => (
+          <div
+            key={r.n}
+            style={{
+              ...glass,
+              borderRadius: 26,
+              padding: "16px 24px",
+              display: "flex",
+              alignItems: "center",
+              gap: 20,
+              ...rise(frame, 18 + i * 4, 30),
+            }}
+          >
+            <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 40, color: r.color }}>{r.n}</span>
+            <span style={{ fontFamily: BODY, fontWeight: 700, fontSize: 40, color: COLORS.white }}>{r.label}</span>
+          </div>
+        ))}
+      </div>
 
-      <Interactive.Div
-        name="Cierre"
+      <div
         style={{
-          marginTop: 70,
+          marginTop: 34,
           alignSelf: "flex-start",
-          padding: "20px 44px",
+          padding: "18px 34px",
           borderRadius: 60,
-          backgroundColor: "#0F1B2D",
-          color: "#F5B841",
-          fontSize: 48,
-          fontWeight: 600,
-          scale: interpolate(frame, [34, 48], [0, 1], {
-            easing: Easing.spring({ damping: 12 }),
-            output: "perceptual-scale",
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          backgroundColor: COLORS.yellow,
+          color: COLORS.ink,
+          fontFamily: DISPLAY,
+          fontWeight: 800,
+          fontSize: 40,
+          boxShadow: "0 16px 40px rgba(255,214,10,0.4)",
+          scale: String(banner),
+          rotate: `${-3 + (1 - banner) * 12}deg`,
         }}
       >
-        Evalúa con claridad y equidad
-      </Interactive.Div>
+        Evalúa con claridad ✦
+      </div>
     </AbsoluteFill>
   );
 };

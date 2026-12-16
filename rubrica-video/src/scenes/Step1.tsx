@@ -1,164 +1,87 @@
 import React from "react";
-import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion";
-import { ProgressDots } from "./ProgressDots";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { BODY, DISPLAY } from "../fonts";
+import { COLORS, glass } from "../theme";
+import { ease, Highlight, pop, rise, Words } from "../ui/anim";
+import { StepHeader } from "../ui/StepHeader";
 
-export const Step1: React.FC = () => {
+const Criterion: React.FC<{ readonly label: string; readonly start: number }> = ({ label, start }) => {
   const frame = useCurrentFrame();
-
+  const t = pop(frame, start, 18);
+  const check = ease(frame, start + 10, 12);
   return (
-    <AbsoluteFill
+    <div
       style={{
-        backgroundColor: "#0F1B2D",
-        fontFamily: "Poppins",
-        padding: "120px 90px 100px",
+        ...glass,
+        display: "flex",
+        alignItems: "center",
+        gap: 28,
+        padding: "22px 30px",
+        opacity: Math.min(1, t * 1.5),
+        translate: `${(1 - t) * -140}px 0px`,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
-      <Interactive.Div
-        name="Número de paso"
+      <div
         style={{
-          width: 130,
-          height: 130,
-          borderRadius: 65,
-          backgroundColor: "#2EC4B6",
-          color: "#0F1B2D",
-          fontSize: 84,
-          fontWeight: 800,
+          width: 66,
+          height: 66,
+          borderRadius: 20,
+          backgroundColor: COLORS.cyan,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          scale: interpolate(frame, [0, 16], [0, 1], {
-            easing: Easing.spring({ damping: 12 }),
-            output: "perceptual-scale",
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          flexShrink: 0,
         }}
       >
-        1
-      </Interactive.Div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <Interactive.Div
-            name="Etiqueta de paso"
-            style={{ fontSize: 36, fontWeight: 600, letterSpacing: 5, color: "#2EC4B6" }}
-          >
-            PASO 1 DE 3
-          </Interactive.Div>
-          <ProgressDots active={1} color="#2EC4B6" />
-        </div>
+        <svg width={40} height={40} viewBox="0 0 40 40">
+          <path
+            d="M8 21 L17 30 L33 11"
+            fill="none"
+            stroke={COLORS.ink}
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray={40}
+            strokeDashoffset={40 * (1 - check)}
+          />
+        </svg>
       </div>
+      <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 46, color: COLORS.white }}>{label}</div>
+    </div>
+  );
+};
 
-      <Interactive.Div
-        name="Título"
+export const Step1: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ padding: "130px 90px 100px" }}>
+      <StepHeader step={1} color={COLORS.cyan} />
+      <div style={{ marginTop: 44 }}>
+        <Words
+          text="Define los"
+          start={6}
+          style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 100, lineHeight: 1.05, color: COLORS.white }}
+        />
+        <Highlight text="criterios" start={12} color={COLORS.cyan} textColor={COLORS.ink} fontSize={110} />
+      </div>
+      <div
         style={{
-          marginTop: 40,
-          fontSize: 90,
-          fontWeight: 800,
-          lineHeight: 1.05,
-          color: "#FFFFFF",
-          opacity: interpolate(frame, [6, 20], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          translate: interpolate(frame, [6, 26], ["0px 50px", "0px 0px"], {
-            easing: Easing.spring({ damping: 200 }),
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        Define los criterios
-      </Interactive.Div>
-
-      <Interactive.Div
-        name="Explicación"
-        style={{
-          marginTop: 22,
-          fontSize: 44,
-          fontWeight: 400,
+          marginTop: 26,
+          fontFamily: BODY,
+          fontWeight: 500,
+          fontSize: 42,
           lineHeight: 1.3,
-          color: "rgba(255,255,255,0.82)",
-          opacity: interpolate(frame, [16, 30], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          color: COLORS.soft,
+          ...rise(frame, 20, 24),
         }}
       >
         Alinéalos con los resultados de aprendizaje de la tarea.
-      </Interactive.Div>
-
-      <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 20 }}>
-        <Interactive.Div
-          name="Criterio 1"
-          style={{
-            padding: "24px 40px",
-            borderRadius: 28,
-            backgroundColor: "rgba(46,196,182,0.16)",
-            borderLeft: "14px solid #2EC4B6",
-            color: "#FFFFFF",
-            fontSize: 46,
-            fontWeight: 600,
-            opacity: interpolate(frame, [30, 42], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-            translate: interpolate(frame, [30, 48], ["-120px 0px", "0px 0px"], {
-              easing: Easing.spring({ damping: 200 }),
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-          }}
-        >
-          Argumentación
-        </Interactive.Div>
-        <Interactive.Div
-          name="Criterio 2"
-          style={{
-            padding: "24px 40px",
-            borderRadius: 28,
-            backgroundColor: "rgba(46,196,182,0.16)",
-            borderLeft: "14px solid #2EC4B6",
-            color: "#FFFFFF",
-            fontSize: 46,
-            fontWeight: 600,
-            opacity: interpolate(frame, [38, 50], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-            translate: interpolate(frame, [38, 56], ["-120px 0px", "0px 0px"], {
-              easing: Easing.spring({ damping: 200 }),
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-          }}
-        >
-          Uso de fuentes
-        </Interactive.Div>
-        <Interactive.Div
-          name="Criterio 3"
-          style={{
-            padding: "24px 40px",
-            borderRadius: 28,
-            backgroundColor: "rgba(46,196,182,0.16)",
-            borderLeft: "14px solid #2EC4B6",
-            color: "#FFFFFF",
-            fontSize: 46,
-            fontWeight: 600,
-            opacity: interpolate(frame, [46, 58], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-            translate: interpolate(frame, [46, 64], ["-120px 0px", "0px 0px"], {
-              easing: Easing.spring({ damping: 200 }),
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-          }}
-        >
-          Estructura y redacción
-        </Interactive.Div>
       </div>
-
+      <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 20 }}>
+        <Criterion label="Argumentación" start={30} />
+        <Criterion label="Uso de fuentes" start={38} />
+        <Criterion label="Estructura y redacción" start={46} />
+      </div>
     </AbsoluteFill>
   );
 };

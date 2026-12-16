@@ -1,154 +1,118 @@
 import React from "react";
-import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion";
-import { ProgressDots } from "./ProgressDots";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { BODY, DISPLAY } from "../fonts";
+import { COLORS, glass } from "../theme";
+import { ease, Highlight, pop, rise, Words } from "../ui/anim";
+import { StepHeader } from "../ui/StepHeader";
 
-// One weighted criterion row; the percentage counts up as it enters.
-const WeightRow: React.FC<{
-  readonly label: string;
-  readonly weight: number;
-  readonly start: number;
-}> = ({ label, weight, start }) => {
+const SEGMENTS = [
+  { label: "Argumentación", pct: 40, color: COLORS.mint },
+  { label: "Uso de fuentes", pct: 35, color: COLORS.cyan },
+  { label: "Estructura", pct: 25, color: COLORS.yellow },
+];
+
+// Donut chart whose segments draw in one after another.
+const Donut: React.FC<{ readonly start: number }> = ({ start }) => {
   const frame = useCurrentFrame();
-  const t = interpolate(frame, [start, start + 18], [0, 1], {
-    easing: Easing.out(Easing.cubic),
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const R = 120;
+  const circ = 2 * Math.PI * R;
+  const total = ease(frame, start, 34);
+  let acc = 0;
+  const shown = Math.round(100 * total);
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        padding: "22px 36px",
-        borderRadius: 26,
-        backgroundColor: "rgba(139,124,246,0.16)",
-        color: "#FFFFFF",
-        fontSize: 44,
-        fontWeight: 600,
-        opacity: t,
-        translate: `0px ${(1 - t) * 40}px`,
-      }}
-    >
-      <span>{label}</span>
-      <span style={{ color: "#B9AEFF", fontWeight: 800 }}>{Math.round(weight * t)}%</span>
+    <div style={{ position: "relative", width: 330, height: 330, scale: String(0.8 + 0.2 * pop(frame, start - 4, 16)) }}>
+      <svg width={330} height={330} viewBox="0 0 330 330" style={{ rotate: "-90deg" }}>
+        <circle cx={165} cy={165} r={R} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth={46} />
+        {SEGMENTS.map((s) => {
+          const from = acc / 100;
+          acc += s.pct;
+          const to = acc / 100;
+          const visible = Math.max(0, Math.min(total, to) - from);
+          const gap = 0.012;
+          return (
+            <circle
+              key={s.label}
+              cx={165}
+              cy={165}
+              r={R}
+              fill="none"
+              stroke={s.color}
+              strokeWidth={46}
+              strokeDasharray={`${Math.max(0, visible - gap) * circ} ${circ}`}
+              strokeDashoffset={-from * circ}
+            />
+          );
+        })}
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          color: COLORS.white,
+        }}
+      >
+        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 76, lineHeight: 1 }}>{shown}%</div>
+        <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 26, opacity: 0.8 }}>total</div>
+      </div>
     </div>
   );
 };
 
 export const Step3: React.FC = () => {
   const frame = useCurrentFrame();
-
   return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: "#0F1B2D",
-        fontFamily: "Poppins",
-        padding: "120px 90px 100px",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
-      <Interactive.Div
-        name="Número de paso"
+    <AbsoluteFill style={{ padding: "130px 90px 100px" }}>
+      <StepHeader step={3} color={COLORS.mint} />
+      <div style={{ marginTop: 44 }}>
+        <Words
+          text="Pondera y"
+          start={6}
+          style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 100, lineHeight: 1.05, color: COLORS.white }}
+        />
+        <Highlight text="valida" start={12} color={COLORS.mint} textColor={COLORS.ink} fontSize={110} />
+      </div>
+      <div
         style={{
-          width: 130,
-          height: 130,
-          borderRadius: 65,
-          backgroundColor: "#8B7CF6",
-          color: "#0F1B2D",
-          fontSize: 84,
-          fontWeight: 800,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          scale: interpolate(frame, [0, 16], [0, 1], {
-            easing: Easing.spring({ damping: 12 }),
-            output: "perceptual-scale",
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          marginTop: 26,
+          fontFamily: BODY,
+          fontWeight: 500,
+          fontSize: 42,
+          lineHeight: 1.3,
+          color: COLORS.soft,
+          ...rise(frame, 20, 24),
         }}
       >
-        3
-      </Interactive.Div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <Interactive.Div
-            name="Etiqueta de paso"
-            style={{ fontSize: 36, fontWeight: 600, letterSpacing: 5, color: "#8B7CF6" }}
-          >
-            PASO 3 DE 3
-          </Interactive.Div>
-          <ProgressDots active={3} color="#8B7CF6" />
+        Da un peso a cada criterio y pruébala con un trabajo real.
+      </div>
+      <div style={{ marginTop: 40, display: "flex", alignItems: "center", gap: 34 }}>
+        <Donut start={28} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, flex: 1 }}>
+          {SEGMENTS.map((s, i) => (
+            <div
+              key={s.label}
+              style={{
+                ...glass,
+                borderRadius: 24,
+                padding: "16px 22px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                ...rise(frame, 34 + i * 6, 30),
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                <div style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: s.color }} />
+                <span style={{ fontFamily: BODY, fontWeight: 700, fontSize: 32, color: COLORS.white }}>{s.label}</span>
+              </div>
+              <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 36, color: s.color }}>{s.pct}%</span>
+            </div>
+          ))}
         </div>
       </div>
-
-      <Interactive.Div
-        name="Título"
-        style={{
-          marginTop: 40,
-          fontSize: 90,
-          fontWeight: 800,
-          lineHeight: 1.05,
-          color: "#FFFFFF",
-          opacity: interpolate(frame, [6, 20], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          translate: interpolate(frame, [6, 26], ["0px 50px", "0px 0px"], {
-            easing: Easing.spring({ damping: 200 }),
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        Pondera y valida
-      </Interactive.Div>
-
-      <Interactive.Div
-        name="Explicación"
-        style={{
-          marginTop: 22,
-          fontSize: 44,
-          fontWeight: 400,
-          lineHeight: 1.3,
-          color: "rgba(255,255,255,0.82)",
-          opacity: interpolate(frame, [16, 30], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        Asigna un peso a cada criterio y pruébala con un trabajo real.
-      </Interactive.Div>
-
-      <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 16 }}>
-        <WeightRow label="Argumentación" weight={40} start={30} />
-        <WeightRow label="Uso de fuentes" weight={35} start={37} />
-        <WeightRow label="Estructura y redacción" weight={25} start={44} />
-      </div>
-
-      <Interactive.Div
-        name="Total"
-        style={{
-          marginTop: 22,
-          alignSelf: "flex-start",
-          padding: "14px 36px",
-          borderRadius: 60,
-          backgroundColor: "#8B7CF6",
-          color: "#0F1B2D",
-          fontSize: 46,
-          fontWeight: 800,
-          scale: interpolate(frame, [62, 76], [0, 1], {
-            easing: Easing.spring({ damping: 12 }),
-            output: "perceptual-scale",
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        Total = 100%
-      </Interactive.Div>
-
     </AbsoluteFill>
   );
 };
