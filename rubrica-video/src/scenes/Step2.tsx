@@ -22,9 +22,9 @@ const LevelBar: React.FC<{
           display: "flex",
           justifyContent: "space-between",
           color: "#FFFFFF",
-          fontSize: 46,
+          fontSize: 40,
           fontWeight: 600,
-          marginBottom: 14,
+          marginBottom: 8,
         }}
       >
         <span>{label}</span>
@@ -32,8 +32,8 @@ const LevelBar: React.FC<{
       </div>
       <div
         style={{
-          height: 44,
-          borderRadius: 22,
+          height: 30,
+          borderRadius: 15,
           backgroundColor: "rgba(255,255,255,0.12)",
           overflow: "hidden",
         }}
@@ -59,18 +59,19 @@ export const Step2: React.FC = () => {
       style={{
         backgroundColor: "#0F1B2D",
         fontFamily: "Poppins",
-        padding: "230px 90px 100px",
+        padding: "120px 90px 100px",
       }}
     >
+      <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
       <Interactive.Div
         name="Número de paso"
         style={{
-          width: 170,
-          height: 170,
-          borderRadius: 85,
+          width: 130,
+          height: 130,
+          borderRadius: 65,
           backgroundColor: "#FF6B6B",
           color: "#0F1B2D",
-          fontSize: 110,
+          fontSize: 84,
           fontWeight: 800,
           display: "flex",
           alignItems: "center",
@@ -85,12 +86,22 @@ export const Step2: React.FC = () => {
       >
         2
       </Interactive.Div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Interactive.Div
+            name="Etiqueta de paso"
+            style={{ fontSize: 36, fontWeight: 600, letterSpacing: 5, color: "#FF6B6B" }}
+          >
+            PASO 2 DE 3
+          </Interactive.Div>
+          <ProgressDots active={2} color="#FF6B6B" />
+        </div>
+      </div>
 
       <Interactive.Div
         name="Título"
         style={{
-          marginTop: 60,
-          fontSize: 104,
+          marginTop: 40,
+          fontSize: 90,
           fontWeight: 800,
           lineHeight: 1.05,
           color: "#FFFFFF",
@@ -111,8 +122,8 @@ export const Step2: React.FC = () => {
       <Interactive.Div
         name="Explicación"
         style={{
-          marginTop: 32,
-          fontSize: 50,
+          marginTop: 22,
+          fontSize: 44,
           fontWeight: 400,
           lineHeight: 1.3,
           color: "rgba(255,255,255,0.82)",
@@ -125,14 +136,13 @@ export const Step2: React.FC = () => {
         Usa 3 o 4 niveles con descriptores observables.
       </Interactive.Div>
 
-      <div style={{ marginTop: 70, display: "flex", flexDirection: "column", gap: 34 }}>
+      <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 20 }}>
         <LevelBar label="Excelente" points="4 pts" widthPct={100} start={30} />
         <LevelBar label="Satisfactorio" points="3 pts" widthPct={75} start={37} />
         <LevelBar label="En desarrollo" points="2 pts" widthPct={50} start={44} />
         <LevelBar label="Insuficiente" points="1 pt" widthPct={25} start={51} />
       </div>
 
-      <ProgressDots active={2} color="#FF6B6B" />
     </AbsoluteFill>
   );
 };

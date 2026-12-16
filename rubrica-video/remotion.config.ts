@@ -11,3 +11,6 @@ Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
+
+// WebGL for the 3D professor (@remotion/three) in headless rendering.
+Config.setChromiumOpenGlRenderer("angle");

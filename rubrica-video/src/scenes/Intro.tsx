@@ -9,8 +9,8 @@ export const Intro: React.FC = () => {
       style={{
         backgroundColor: "#0F1B2D",
         fontFamily: "Poppins",
-        padding: "100px 90px",
-        justifyContent: "center",
+        padding: "150px 90px 100px",
+        justifyContent: "flex-start",
       }}
     >
       {/* Decorative rubric grid that fills in cell by cell */}

@@ -9,8 +9,8 @@ export const Outro: React.FC = () => {
       style={{
         backgroundColor: "#F5B841",
         fontFamily: "Poppins",
-        padding: "100px 90px",
-        justifyContent: "center",
+        padding: "170px 90px 100px",
+        justifyContent: "flex-start",
       }}
     >
       <Interactive.Div

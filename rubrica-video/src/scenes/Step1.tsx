@@ -10,18 +10,19 @@ export const Step1: React.FC = () => {
       style={{
         backgroundColor: "#0F1B2D",
         fontFamily: "Poppins",
-        padding: "230px 90px 100px",
+        padding: "120px 90px 100px",
       }}
     >
+      <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
       <Interactive.Div
         name="Número de paso"
         style={{
-          width: 170,
-          height: 170,
-          borderRadius: 85,
+          width: 130,
+          height: 130,
+          borderRadius: 65,
           backgroundColor: "#2EC4B6",
           color: "#0F1B2D",
-          fontSize: 110,
+          fontSize: 84,
           fontWeight: 800,
           display: "flex",
           alignItems: "center",
@@ -36,12 +37,22 @@ export const Step1: React.FC = () => {
       >
         1
       </Interactive.Div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Interactive.Div
+            name="Etiqueta de paso"
+            style={{ fontSize: 36, fontWeight: 600, letterSpacing: 5, color: "#2EC4B6" }}
+          >
+            PASO 1 DE 3
+          </Interactive.Div>
+          <ProgressDots active={1} color="#2EC4B6" />
+        </div>
+      </div>
 
       <Interactive.Div
         name="Título"
         style={{
-          marginTop: 60,
-          fontSize: 104,
+          marginTop: 40,
+          fontSize: 90,
           fontWeight: 800,
           lineHeight: 1.05,
           color: "#FFFFFF",
@@ -62,8 +73,8 @@ export const Step1: React.FC = () => {
       <Interactive.Div
         name="Explicación"
         style={{
-          marginTop: 32,
-          fontSize: 50,
+          marginTop: 22,
+          fontSize: 44,
           fontWeight: 400,
           lineHeight: 1.3,
           color: "rgba(255,255,255,0.82)",
@@ -76,16 +87,16 @@ export const Step1: React.FC = () => {
         Alinéalos con los resultados de aprendizaje de la tarea.
       </Interactive.Div>
 
-      <div style={{ marginTop: 80, display: "flex", flexDirection: "column", gap: 30 }}>
+      <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 20 }}>
         <Interactive.Div
           name="Criterio 1"
           style={{
-            padding: "34px 44px",
+            padding: "24px 40px",
             borderRadius: 28,
             backgroundColor: "rgba(46,196,182,0.16)",
             borderLeft: "14px solid #2EC4B6",
             color: "#FFFFFF",
-            fontSize: 52,
+            fontSize: 46,
             fontWeight: 600,
             opacity: interpolate(frame, [30, 42], [0, 1], {
               extrapolateLeft: "clamp",
@@ -103,12 +114,12 @@ export const Step1: React.FC = () => {
         <Interactive.Div
           name="Criterio 2"
           style={{
-            padding: "34px 44px",
+            padding: "24px 40px",
             borderRadius: 28,
             backgroundColor: "rgba(46,196,182,0.16)",
             borderLeft: "14px solid #2EC4B6",
             color: "#FFFFFF",
-            fontSize: 52,
+            fontSize: 46,
             fontWeight: 600,
             opacity: interpolate(frame, [38, 50], [0, 1], {
               extrapolateLeft: "clamp",
@@ -126,12 +137,12 @@ export const Step1: React.FC = () => {
         <Interactive.Div
           name="Criterio 3"
           style={{
-            padding: "34px 44px",
+            padding: "24px 40px",
             borderRadius: 28,
             backgroundColor: "rgba(46,196,182,0.16)",
             borderLeft: "14px solid #2EC4B6",
             color: "#FFFFFF",
-            fontSize: 52,
+            fontSize: 46,
             fontWeight: 600,
             opacity: interpolate(frame, [46, 58], [0, 1], {
               extrapolateLeft: "clamp",
@@ -148,7 +159,6 @@ export const Step1: React.FC = () => {
         </Interactive.Div>
       </div>
 
-      <ProgressDots active={1} color="#2EC4B6" />
     </AbsoluteFill>
   );
 };
